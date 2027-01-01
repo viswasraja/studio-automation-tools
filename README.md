@@ -1,10 +1,10 @@
 # Studio Automation Tools
 
-Open-source, offline-first Python CLI utilities for photography and videography studios to automate repetitive post-shoot file organization and client selection workflows.
+Open-source, offline-first Python CLI utilities for photography and videography studios to automate post-shoot file organization, camera rollover sorting, culling selection copies, and duplicate audits.
 
 - **Zero external dependencies** — runs on standard Python 3.10+
 - **Non-destructive by default** — copies files while preserving original filenames and timestamps; never deletes or overwrites source media
-- **Dry-run previews** — verify file counts before copying anything
+- **Dry-run previews & JSON/CSV reports** — verify counts before copying anything
 
 ---
 
@@ -14,49 +14,44 @@ Open-source, offline-first Python CLI utilities for photography and videography 
 Sorts camera card dumps into structured folders (`Photos/JPG`, `Photos/RAW`, and `Video`), with optional `YYYY-MM-DD` date grouping and a JSON summary report.
 
 ```bash
-# Preview what will be organized (no files copied)
 python batch_media_organizer.py "D:/Shoots/Wedding_Raw" "D:/Shoots/Organized" --by-date --dry-run
-
-# Copy files into organized folders and save a summary report
 python batch_media_organizer.py "D:/Shoots/Wedding_Raw" "D:/Shoots/Organized" --by-date --report summary.json
 ```
 
-Supported formats:
-- **JPG / Web:** `.jpg`, `.jpeg`, `.png`, `.webp`, `.heic`
-- **RAW:** `.arw`, `.cr2`, `.cr3`, `.nef`, `.dng`, `.raf`, `.orf`, `.rw2`
-- **Video:** `.mp4`, `.mov`, `.mxf`, `.avi`, `.mkv`, `.mts`
-
----
-
 ### 2. `selection_copier.py`
-Reads a client selection list (`.txt` or `.csv`, with or without extensions) and non-destructively copies matching photos into a `Selected` folder. Add `--include-raw` to automatically pull companion RAW files alongside selected JPGs.
+Reads a client selection list (`.txt` or `.csv`, with or without extensions) and copies matching photos into a `Selected` folder. Add `--include-raw` to automatically pull companion RAW files alongside selected JPGs.
 
 ```bash
-# Preview matched and missing filenames
 python selection_copier.py "D:/Shoots/Event_JPGs" selected_list.txt "D:/Shoots/Selected" --dry-run
-
-# Copy selected JPGs plus matching RAW files
 python selection_copier.py "D:/Shoots/Event_All" selected_list.csv "D:/Shoots/Selected" --include-raw
 ```
 
-Example `selected_list.txt`:
-```text
-DSC04120.JPG
-DSC04125
-DSC04189.JPG
+### 3. `rollover_renamer.py`
+Fixes camera `9999 -> 0001` filename rollovers by copying media in chronological order with zero-padded sequential prefixes (`00001_DSC09999.JPG`, `00002_DSC00001.JPG`) and an optional CSV rename manifest.
+
+```bash
+python rollover_renamer.py "D:/Shoots/Wedding_Card" "D:/Shoots/Ordered" --manifest rename_map.csv --dry-run
+python rollover_renamer.py "D:/Shoots/Wedding_Card" "D:/Shoots/Ordered" --manifest rename_map.csv
+```
+
+### 4. `duplicate_media_scanner.py`
+Read-only duplicate photo and video detector using fast file-size grouping followed by SHA-256 hashing across nested shoot folders, with optional JSON audit reports.
+
+```bash
+python duplicate_media_scanner.py "D:/Shoots/Backup" --report duplicates.json
 ```
 
 ---
+
+## Running Tests
+
+```bash
+PYTHONPATH=. python -m unittest discover -s tests -v
+```
 
 ## Requirements
 
 - Python 3.10 or newer (no `pip install` required)
-
-## Roadmap
-
-- EXIF-based camera body and lens sorting
-- Camera `9999 -> 0001` sequence rollover helpers
-- Automated contact-sheet PDF generation for offline client review
 
 ## License
 
